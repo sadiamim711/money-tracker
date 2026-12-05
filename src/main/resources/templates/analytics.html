@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Analytics')}"></head>
+<body class="min-h-screen bg-surface">
+<aside th:replace="~{fragments/layout :: sidebar('analytics')}"></aside>
+
+<div class="min-h-screen lg:pl-72">
+    <header th:replace="~{fragments/layout :: topbar('Analytics', 'Patterns, progress, and the full story.', true)}"></header>
+
+    <main class="mx-auto max-w-7xl px-4 pb-28 pt-4 sm:px-6 lg:px-10 lg:pb-14 lg:pt-5">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <!-- Month picker + summary -->
+        <section class="ss-enter">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-[0.16em] text-brand-700">Monthly review</p>
+                    <h2 class="mt-1 text-2xl font-extrabold tracking-tight text-ink" th:text="${@dates.monthYear(monthLabel)}">Month</h2>
+                </div>
+                <form th:action="@{/analytics}" method="get" class="flex items-end gap-2">
+                    <input type="hidden" name="category" th:value="${filter.category}">
+                    <div>
+                        <label for="monthPicker" class="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-slate-400">View month</label>
+                        <input id="monthPicker" type="month" name="month" th:value="${filter.monthValue}"
+                               class="rounded-2xl border border-ink/10 bg-white px-3.5 py-2.5 text-sm font-semibold text-ink shadow-card focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100">
+                    </div>
+                    <button type="submit" class="rounded-2xl bg-brand-900 px-4 py-2.5 text-sm font-bold text-white shadow-card transition hover:bg-brand-800">View</button>
+                </form>
+            </div>
+
+            <div class="mt-5 grid gap-3 sm:grid-cols-3">
+                <div class="rounded-3xl border border-ink/5 bg-white p-5 shadow-card">
+                    <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Total spent</p>
+                    <p class="mt-2 text-3xl font-extrabold tracking-tight text-ink" th:text="${@money.format(monthlySpent)}">৳0</p>
+                    <p class="mt-1 text-xs text-slate-500" th:text="${filteredCount == 1 ? '1 entry matching history filters' : filteredCount + ' entries matching history filters'}">0 entries</p>
+                </div>
+                <div class="rounded-3xl border border-ink/5 bg-white p-5 shadow-card">
+                    <div class="flex items-center justify-between">
+                        <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Monthly budget</p>
+                        <a th:href="@{/profile}" class="text-[10px] font-bold text-brand-700 underline underline-offset-2">Edit</a>
+                    </div>
+                    <p class="mt-2 text-3xl font-extrabold tracking-tight text-ink"
+                       th:text="${monthlyBudget > 0 ? @money.format(monthlyBudget) : 'Not set'}">৳0</p>
+                    <div class="mt-3 h-2 overflow-hidden rounded-full bg-surface">
+                        <div class="h-full rounded-full transition-all duration-700"
+                             th:classappend="${overBudget ? 'bg-danger-500' : (budgetUsage >= 70 ? 'bg-caution-400' : 'bg-brand-400')}"
+                             th:style="|width: ${budgetUsage}%|"></div>
+                    </div>
+                </div>
+                <div class="rounded-3xl p-5 shadow-card"
+                     th:classappend="${monthlyBudget <= 0 ? 'border border-ink/5 bg-white' : (overBudget ? 'bg-danger-600 text-white' : 'bg-brand-900 text-white')}">
+                    <p class="text-[10px] font-bold uppercase tracking-[0.16em]"
+                       th:classappend="${monthlyBudget <= 0 ? 'text-slate-400' : 'text-white/60'}">Budget variance</p>
+                    <p th:if="${monthlyBudget <= 0}" class="mt-2 text-lg font-extrabold tracking-tight text-ink">Set a monthly budget</p>
+                    <p th:if="${monthlyBudget <= 0}" class="mt-1 text-xs text-slate-500">Unlock a clear under/over comparison.</p>
+                    <p th:if="${monthlyBudget > 0}" class="mt-2 text-lg font-extrabold leading-snug tracking-tight sm:text-xl"
+                       th:text="${overBudget ? 'Over Budget: Exceeded by ' + @money.format(budgetDifference) : 'Under Budget: Saved ' + @money.format(budgetDifference)}">Under budget</p>
+                    <p th:if="${monthlyBudget > 0}" class="mt-1 text-xs"
+                       th:classappend="${overBudget ? 'text-danger-100/80' : 'text-brand-100/65'}"
+                       th:text="${overBudget ? 'Time to reset the pace.' : 'That is money still in your pocket.'}">Text</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts -->
+        <section class="mt-5 grid gap-5 lg:grid-cols-5">
+            <div class="rounded-4xl border border-ink/5 bg-white p-5 shadow-card sm:p-6 lg:col-span-2">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-[0.16em] text-brand-700">Category mix</p>
+                        <h2 class="mt-1 text-xl font-extrabold tracking-tight text-ink">Where the money went</h2>
+                    </div>
+                    <span class="rounded-full bg-surface px-2.5 py-1 text-[10px] font-bold text-slate-500" th:text="${@dates.monthYear(monthLabel)}">Month</span>
+                </div>
+
+                <div th:if="${categoryBreakdown.isEmpty()}" class="flex flex-col items-center justify-center px-4 py-16 text-center">
+                    <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-surface text-2xl">🥧</span>
+                    <p class="mt-4 text-sm font-bold text-ink">No category data yet.</p>
+                    <p class="mt-1 text-xs leading-5 text-slate-500">Add an expense for this month and the doughnut will fill itself.</p>
+                </div>
+
+                <div th:if="${!categoryBreakdown.isEmpty()}" class="mt-6">
+                    <div class="relative mx-auto h-56 w-full max-w-[260px]">
+                        <canvas id="categoryChart" aria-label="Category spending doughnut chart" role="img"></canvas>
+                        <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total</p>
+                            <p class="mt-1 text-xl font-extrabold tracking-tight text-ink" th:text="${@money.format(monthlySpent)}">৳0</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 space-y-2.5">
+                        <div th:each="item : ${categoryBreakdown}" class="flex items-center gap-2.5">
+                            <span class="h-2.5 w-2.5 shrink-0 rounded-full" th:style="|background:${item.category.chartColor}|"></span>
+                            <span class="min-w-0 flex-1 truncate text-xs font-semibold text-slate-600" th:text="${item.category.label}">Category</span>
+                            <span class="text-xs font-extrabold text-ink" th:text="${@money.format(item.total)}">৳0</span>
+                            <span class="w-9 text-right text-[10px] font-bold text-slate-400" th:text="${#numbers.formatDecimal(item.percentage, 1, 'COMMA', 0, 'POINT')} + '%'">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rounded-4xl border border-ink/5 bg-white p-5 shadow-card sm:p-6 lg:col-span-3">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-[0.16em] text-brand-700">Week by week</p>
+                        <h2 class="mt-1 text-xl font-extrabold tracking-tight text-ink">Monthly spending rhythm</h2>
+                        <p class="mt-1 text-xs text-slate-500">Weeks follow the Bangladeshi Saturday–Friday calendar.</p>
+                    </div>
+                    <span class="rounded-full bg-brand-50 px-2.5 py-1 text-[10px] font-bold text-brand-800">BDT / ৳</span>
+                </div>
+                <div class="mt-6 h-64 sm:h-72">
+                    <canvas id="weeklyChart" aria-label="Weekly spending bar chart" role="img"></canvas>
+                </div>
+                <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    <div th:each="week : ${weekSpending}" class="rounded-xl bg-surface/70 px-3 py-2">
+                        <p class="text-[10px] font-bold text-slate-400" th:text="${week.label}">Wk 1</p>
+                        <p class="mt-0.5 text-xs font-extrabold text-ink" th:text="${@money.format(week.total)}">৳0</p>
+                        <p class="mt-0.5 truncate text-[9px] font-medium text-slate-400" th:text="${week.rangeLabel}">Range</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filterable history -->
+        <section class="mt-5 overflow-hidden rounded-4xl border border-ink/5 bg-white shadow-card">
+            <div class="border-b border-ink/5 p-5 sm:p-6">
+                <div class="flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-[0.16em] text-brand-700">Expense history</p>
+                        <h2 class="mt-1 text-xl font-extrabold tracking-tight text-ink">Filter and review</h2>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Filtered total</p>
+                        <p class="mt-1 text-lg font-extrabold text-ink" th:text="${@money.format(filteredTotal)}">৳0</p>
+                    </div>
+                </div>
+
+                <form th:action="@{/analytics}" method="get" class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                    <div>
+                        <label for="history-month" class="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-slate-400">Month</label>
+                        <input id="history-month" type="month" name="month" th:value="${filter.monthValue}"
+                               class="w-full rounded-2xl border border-ink/10 bg-surface/60 px-3.5 py-3 text-sm font-semibold text-ink focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-100">
+                    </div>
+                    <div>
+                        <label for="history-category" class="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-slate-400">Category</label>
+                        <select id="history-category" name="category"
+                                class="w-full rounded-2xl border border-ink/10 bg-surface/60 px-3.5 py-3 text-sm font-semibold text-ink focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-100">
+                            <option value="">All categories</option>
+                            <option th:each="category : ${categories}" th:value="${category}" th:text="${category.label}"
+                                    th:selected="${filter.category != null and filter.category.name() == category.name()}">Food</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="history-from" class="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-slate-400">From date</label>
+                        <input id="history-from" type="date" name="from" th:value="${filter.from}"
+                               class="w-full rounded-2xl border border-ink/10 bg-surface/60 px-3.5 py-3 text-sm font-semibold text-ink focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-100">
+                    </div>
+                    <div>
+                        <label for="history-to" class="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-slate-400">To date</label>
+                        <input id="history-to" type="date" name="to" th:value="${filter.to}"
+                               class="w-full rounded-2xl border border-ink/10 bg-surface/60 px-3.5 py-3 text-sm font-semibold text-ink focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-100">
+                    </div>
+                    <div class="flex items-end gap-2">
+                        <button type="submit" class="flex-1 rounded-2xl bg-brand-900 px-4 py-3 text-sm font-bold text-white shadow-card transition hover:bg-brand-800">Apply</button>
+                        <a th:href="@{/analytics}" class="rounded-2xl border border-ink/10 px-3 py-3 text-sm font-bold text-slate-500 transition hover:bg-surface" title="Reset filters">↺</a>
+                    </div>
+                </form>
+                <p class="mt-3 text-[11px] leading-5 text-slate-400">
+                    Showing <span class="font-bold text-slate-600" th:text="${filteredCount}">0</span> entries ·
+                    <span th:text="${@dates.shortDate(filter.rangeStart) + ' – ' + @dates.shortDate(filter.rangeEnd)}">Dates</span>
+                </p>
+            </div>
+
+            <div th:if="${filteredExpenses.isEmpty()}" class="flex flex-col items-center px-6 py-14 text-center">
+                <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-surface text-2xl">📭</span>
+                <p class="mt-4 text-sm font-bold text-ink">Nothing matches these filters.</p>
+                <p class="mt-1 text-xs text-slate-500">Try a broader month or a different category.</p>
+            </div>
+
+            <!-- Mobile list -->
+            <div th:if="${!filteredExpenses.isEmpty()}" class="divide-y divide-ink/5 md:hidden">
+                <div th:each="expense : ${filteredExpenses}" class="flex items-start gap-3 p-4">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-base"
+                          th:style="|background:${expense.category.chartColor}1A;|"
+                          th:text="${expense.category.emoji}">🍛</span>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-bold text-ink"
+                                   th:text="${expense.note != null and !expense.note.isBlank() ? expense.note : expense.category.label}">Expense</p>
+                                <p class="mt-1 text-[11px] text-slate-400">
+                                    <span th:text="${expense.categoryLabels}">Food</span> · <span th:text="${@dates.shortDate(expense.expenseDate)}">Date</span>
+                                </p>
+                            </div>
+                            <p class="shrink-0 text-sm font-extrabold text-ink" th:text="${@money.format(expense.amount)}">৳0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Desktop table -->
+            <div th:if="${!filteredExpenses.isEmpty()}" class="hidden overflow-x-auto md:block">
+                <table class="w-full min-w-[680px] text-left">
+                    <thead>
+                    <tr class="border-b border-ink/5 bg-surface/50 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        <th class="px-6 py-3.5">Date</th>
+                        <th class="px-6 py-3.5">Category</th>
+                        <th class="px-6 py-3.5">Note</th>
+                        <th class="px-6 py-3.5 text-right">Amount</th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-ink/5">
+                    <tr th:each="expense : ${filteredExpenses}" class="transition hover:bg-surface/40">
+                        <td class="whitespace-nowrap px-6 py-4 text-sm font-semibold text-slate-600" th:text="${@dates.shortDate(expense.expenseDate)}">Date</td>
+                        <td class="px-6 py-4">
+                            <div class="flex max-w-xs flex-wrap items-center gap-1.5">
+                                <span th:each="tag : ${expense.categoryTags}"
+                                      class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold"
+                                      th:style="|background:${tag.chartColor}17; color:${tag.chartColor};|">
+                                    <span th:text="${tag.emoji}">🍛</span>
+                                    <span th:text="${tag.label}">Food</span>
+                                </span>
+                            </div>
+                        </td>
+                        <td class="max-w-xs truncate px-6 py-4 text-sm font-medium text-slate-500"
+                            th:text="${expense.note != null and !expense.note.isBlank() ? expense.note : '—'}">Note</td>
+                        <td class="whitespace-nowrap px-6 py-4 text-right text-sm font-extrabold text-ink" th:text="${@money.format(expense.amount)}">৳0</td>
+                    </tr>
+                    </tbody>
+                    <tfoot>
+                    <tr class="border-t border-ink/5 bg-surface/40">
+                        <td colspan="3" class="px-6 py-3.5 text-right text-xs font-bold uppercase tracking-wider text-slate-400">Filtered total</td>
+                        <td class="px-6 py-3.5 text-right text-sm font-extrabold text-ink" th:text="${@money.format(filteredTotal)}">৳0</td>
+                    </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <nav th:replace="~{fragments/layout :: bottomnav('analytics')}"></nav>
+</div>
+
+<div th:replace="~{fragments/layout :: expenseModal}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    (function () {
+        const categoryLabels = /*[[${categoryLabels}]]*/ [];
+        const categoryTotals = /*[[${categoryTotals}]]*/ [];
+        const categoryColors = /*[[${categoryColors}]]*/ [];
+        const weekLabels = /*[[${weekLabels}]]*/ [];
+        const weekRanges = /*[[${weekRanges}]]*/ [];
+        const weekTotals = /*[[${weekTotals}]]*/ [];
+
+        const money = (value) => '৳' + Number(value || 0).toLocaleString('en-US', {
+            maximumFractionDigits: 0
+        });
+
+        Chart.defaults.font.family = '"Plus Jakarta Sans", sans-serif';
+        Chart.defaults.color = '#64748b';
+
+        const categoryCanvas = document.getElementById('categoryChart');
+        if (categoryCanvas && categoryTotals.length > 0) {
+            new Chart(categoryCanvas, {
+                type: 'doughnut',
+                data: {
+                    labels: categoryLabels,
+                    datasets: [{
+                        data: categoryTotals,
+                        backgroundColor: categoryColors,
+                        borderWidth: 0,
+                        hoverOffset: 7,
+                        spacing: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '72%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#102a23',
+                            padding: 12,
+                            cornerRadius: 12,
+                            displayColors: false,
+                            callbacks: {
+                                label: (context) => context.label + ': ' + money(context.raw)
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        const weeklyCanvas = document.getElementById('weeklyChart');
+        if (weeklyCanvas) {
+            new Chart(weeklyCanvas, {
+                type: 'bar',
+                data: {
+                    labels: weekLabels,
+                    datasets: [{
+                        data: weekTotals,
+                        backgroundColor: '#34d399',
+                        hoverBackgroundColor: '#059669',
+                        borderRadius: 10,
+                        borderSkipped: false,
+                        maxBarThickness: 54
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#102a23',
+                            padding: 12,
+                            cornerRadius: 12,
+                            displayColors: false,
+                            callbacks: {
+                                title: (items) => weekRanges[items[0].dataIndex] || items[0].label,
+                                label: (context) => 'Spent ' + money(context.raw)
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            border: { display: false },
+                            ticks: { font: { size: 11, weight: '600' } }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(16, 42, 35, 0.06)' },
+                            border: { display: false },
+                            ticks: {
+                                font: { size: 10, weight: '600' },
+                                callback: (value) => '৳' + Number(value).toLocaleString('en-US')
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    })();
+</script>
+</body>
+</html>

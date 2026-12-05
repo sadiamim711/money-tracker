@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Profile & goals')}"></head>
+<body class="min-h-screen bg-surface">
+<aside th:replace="~{fragments/layout :: sidebar('profile')}"></aside>
+
+<div class="min-h-screen lg:pl-72">
+    <header th:replace="~{fragments/layout :: topbar('Profile & goals', 'Your campus details and budget guardrails.', true)}"></header>
+
+    <main class="mx-auto max-w-6xl px-4 pb-28 pt-4 sm:px-6 lg:px-10 lg:pb-14 lg:pt-5">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <!-- Profile hero -->
+        <section class="relative overflow-hidden rounded-4xl bg-brand-950 p-6 text-white shadow-lift sm:p-8">
+            <div class="absolute inset-0 ss-grid-noise opacity-70"></div>
+            <div class="absolute inset-0 ss-hero-glow"></div>
+            <div class="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-center gap-4">
+                    <span class="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl border border-white/15 bg-white/10 text-2xl font-extrabold text-brand-200 backdrop-blur"
+                          th:text="${initials}">SS</span>
+                    <div class="min-w-0">
+                        <p class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-brand-300">Student profile</p>
+                        <h2 class="mt-1 truncate text-2xl font-extrabold tracking-tight sm:text-3xl" th:text="${currentUser.fullName}">Student</h2>
+                        <p class="mt-1 truncate text-sm text-brand-100/70">
+                            <span th:text="${currentUser.institution}">University</span>
+                            <span>·</span>
+                            <span th:text="${currentUser.department}">Department</span>
+                        </p>
+                        <p class="mt-2 text-[11px] text-brand-100/45" th:text="|Member since ${@dates.dateTime(currentUser.createdAt)}|">Member</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3 sm:shrink-0">
+                    <div class="rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-3">
+                        <p class="text-[9px] font-bold uppercase tracking-wider text-brand-100/50">Weekly goal</p>
+                        <p class="mt-1 text-lg font-extrabold" th:text="${@money.format(currentUser.weeklyGoal)}">৳0</p>
+                    </div>
+                    <div class="rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-3">
+                        <p class="text-[9px] font-bold uppercase tracking-wider text-brand-100/50">Monthly budget</p>
+                        <p class="mt-1 text-lg font-extrabold" th:text="${@money.format(currentUser.monthlyBudget)}">৳0</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="mt-5 grid gap-5 lg:grid-cols-[1.45fr_0.8fr]">
+            <!-- Form -->
+            <section class="rounded-4xl border border-ink/5 bg-white p-6 shadow-card sm:p-8">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-[0.16em] text-brand-700">Account details</p>
+                    <h2 class="mt-1 text-2xl font-extrabold tracking-tight text-ink">Keep your profile current.</h2>
+                    <p class="mt-2 text-sm leading-6 text-slate-500">Budget goals drive your dashboard progress bar and the Red Signal alert.</p>
+                </div>
+
+                <form th:action="@{/profile}" method="post" th:object="${profileForm}" class="mt-7 space-y-6">
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label for="fullName" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">Full name</label>
+                            <input id="fullName" type="text" th:field="*{fullName}" required autocomplete="name"
+                                   class="w-full rounded-2xl border border-ink/10 bg-surface/60 px-4 py-3.5 text-sm font-semibold text-ink focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-100">
+                            <p th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}" class="mt-1.5 text-xs font-semibold text-danger-600"></p>
+                        </div>
+                        <div>
+                            <label for="email" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">Email</label>
+                            <input id="email" type="email" th:value="${currentUser.email}" readonly
+                                   class="w-full cursor-not-allowed rounded-2xl border border-ink/10 bg-slate-50 px-4 py-3.5 text-sm font-semibold text-slate-500">
+                            <p class="mt-1.5 text-[11px] text-slate-400">Email is your sign-in identifier and cannot be changed here.</p>
+                        </div>
+                        <div>
+                            <label for="institution" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">Institution</label>
+                            <input id="institution" type="text" th:field="*{institution}" required autocomplete="organization"
+                                   class="w-full rounded-2xl border border-ink/10 bg-surface/60 px-4 py-3.5 text-sm font-semibold text-ink focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-100">
+                            <p th:if="${#fields.hasErrors('institution')}" th:errors="*{institution}" class="mt-1.5 text-xs font-semibold text-danger-600"></p>
+                        </div>
+                        <div>
+                            <label for="department" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">Department</label>
+                            <input id="department" type="text" th:field="*{department}" required
+                                   class="w-full rounded-2xl border border-ink/10 bg-surface/60 px-4 py-3.5 text-sm font-semibold text-ink focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-100">
+                            <p th:if="${#fields.hasErrors('department')}" th:errors="*{department}" class="mt-1.5 text-xs font-semibold text-danger-600"></p>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="semester" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">Semester</label>
+                            <input id="semester" type="text" th:field="*{semester}" required placeholder="e.g. 5th Semester / 2026"
+                                   class="w-full rounded-2xl border border-ink/10 bg-surface/60 px-4 py-3.5 text-sm font-semibold text-ink focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-100">
+                            <p th:if="${#fields.hasErrors('semester')}" th:errors="*{semester}" class="mt-1.5 text-xs font-semibold text-danger-600"></p>
+                        </div>
+                    </div>
+
+                    <div class="rounded-3xl border border-brand-100 bg-brand-50/60 p-4 sm:p-5">
+                        <div class="flex items-center gap-2.5">
+                            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-brand-800 shadow-card">
+                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                    <path d="M4 19V9M10 19V4M16 19v-7M22 19H2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <p class="text-sm font-extrabold text-brand-900">Budget guardrails</p>
+                                <p class="text-[11px] text-brand-900/55">Set BDT amounts. Zero means “not set”.</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                            <div>
+                                <label for="weeklyGoal" class="mb-2 block text-xs font-bold uppercase tracking-wider text-brand-900/60">Weekly spending goal</label>
+                                <div class="relative">
+                                    <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-lg font-extrabold text-brand-900">৳</span>
+                                    <input id="weeklyGoal" type="number" step="0.01" min="0" inputmode="decimal" th:field="*{weeklyGoal}" required
+                                           class="w-full rounded-2xl border border-brand-200 bg-white py-3.5 pl-10 pr-4 text-lg font-extrabold text-ink focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100">
+                                </div>
+                                <p class="mt-1.5 text-[11px] leading-4 text-brand-900/50">Saturday through Friday. Example: ৳3,000.</p>
+                                <p th:if="${#fields.hasErrors('weeklyGoal')}" th:errors="*{weeklyGoal}" class="mt-1 text-xs font-semibold text-danger-600"></p>
+                            </div>
+                            <div>
+                                <label for="monthlyBudget" class="mb-2 block text-xs font-bold uppercase tracking-wider text-brand-900/60">Monthly budget</label>
+                                <div class="relative">
+                                    <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-lg font-extrabold text-brand-900">৳</span>
+                                    <input id="monthlyBudget" type="number" step="0.01" min="0" inputmode="decimal" th:field="*{monthlyBudget}" required
+                                           class="w-full rounded-2xl border border-brand-200 bg-white py-3.5 pl-10 pr-4 text-lg font-extrabold text-ink focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100">
+                                </div>
+                                <p class="mt-1.5 text-[11px] leading-4 text-brand-900/50">A full calendar month. Example: ৳12,000.</p>
+                                <p th:if="${#fields.hasErrors('monthlyBudget')}" th:errors="*{monthlyBudget}" class="mt-1 text-xs font-semibold text-danger-600"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit"
+                            class="w-full rounded-2xl bg-brand-900 px-4 py-3.5 text-sm font-bold text-white shadow-card transition hover:bg-brand-800 focus:outline-none focus:ring-4 focus:ring-brand-200">
+                        Save profile &amp; goals
+                    </button>
+                </form>
+            </section>
+
+            <!-- Side info -->
+            <aside class="space-y-4">
+                <div class="rounded-3xl border border-ink/5 bg-white p-5 shadow-card">
+                    <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-700">How the signal works</p>
+                    <div class="mt-4 space-y-4">
+                        <div class="flex items-start gap-3">
+                            <span class="mt-0.5 h-2.5 w-2.5 shrink-0 rounded-full bg-brand-400"></span>
+                            <div>
+                                <p class="text-xs font-bold text-ink">Below 70%</p>
+                                <p class="mt-0.5 text-[11px] leading-4 text-slate-500">Green. You are comfortably within the goal.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="mt-0.5 h-2.5 w-2.5 shrink-0 rounded-full bg-caution-400"></span>
+                            <div>
+                                <p class="text-xs font-bold text-ink">70% to 99%</p>
+                                <p class="mt-0.5 text-[11px] leading-4 text-slate-500">Amber. Slow down and watch non-essential spending.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="mt-0.5 h-2.5 w-2.5 shrink-0 rounded-full bg-danger-500"></span>
+                            <div>
+                                <p class="text-xs font-bold text-ink">100% or more</p>
+                                <p class="mt-0.5 text-[11px] leading-4 text-slate-500">Red Signal. A persistent banner and pop-up warn you.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rounded-3xl bg-brand-950 p-5 text-white shadow-card">
+                    <p class="text-sm font-extrabold">A realistic goal beats a perfect one.</p>
+                    <p class="mt-2 text-xs leading-5 text-brand-100/65">Start with your average weekly spending, then trim 10%. You can change it anytime as your semester changes.</p>
+                    <a th:href="@{/analytics}" class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-brand-300 hover:text-white">
+                        Check this month's numbers
+                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M5 12h14m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </a>
+                </div>
+
+                <div class="rounded-3xl border border-ink/5 bg-white p-5 shadow-card">
+                    <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Account security</p>
+                    <p class="mt-2 text-xs leading-5 text-slate-500">Your password is stored with BCrypt. Sign out when using a shared lab computer.</p>
+                    <form th:action="@{/logout}" method="post" class="mt-3">
+                        <button type="submit" class="text-xs font-bold text-danger-600 underline decoration-danger-200 underline-offset-4 hover:text-danger-700">Sign out of this device</button>
+                    </form>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <nav th:replace="~{fragments/layout :: bottomnav('profile')}"></nav>
+</div>
+
+<div th:replace="~{fragments/layout :: expenseModal}"></div>
+</body>
+</html>

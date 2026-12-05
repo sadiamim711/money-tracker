@@ -1,0 +1,24 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: "jdbc:h2:file:/app/data/studentspend_db;DB_CLOSE_ON_EXIT=FALSE"
+      DB_USERNAME: sa
+      DB_PASSWORD: ""
+      DDL_AUTO: update
+      COOKIE_SECURE: "false"
+      THYMELEAF_CACHE: "true"
+      REMEMBER_ME_KEY: change-this-to-a-long-random-production-secret
+    volumes:
+      - studentspend_data:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+
+volumes:
+  studentspend_data:

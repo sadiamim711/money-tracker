@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#064e3b">
+    <meta name="description" content="Money Tracker — a calm, smart expense and tuition tracker built for students in Bangladesh.">
+    <title th:text="${title + ' · Money Tracker'}">Money Tracker</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ink: '#102a23',
+                        surface: '#f7f8f3',
+                        cream: '#fbfaf5',
+                        brand: {
+                            50: '#ecfdf6',
+                            100: '#d1fae8',
+                            200: '#a7f3d0',
+                            300: '#6ee7b7',
+                            400: '#34d399',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                            950: '#022c22'
+                        },
+                        danger: {
+                            50: '#fef2f2',
+                            100: '#fee2e2',
+                            200: '#fecaca',
+                            300: '#fca5a5',
+                            400: '#f87171',
+                            500: '#ef4444',
+                            600: '#dc2626',
+                            700: '#b91c1c',
+                            800: '#991b1b',
+                            900: '#7f1d1d',
+                            950: '#450a0a'
+                        },
+                        caution: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            700: '#b45309'
+                        }
+                    },
+                    boxShadow: {
+                        soft: '0 18px 45px -26px rgba(16, 42, 35, 0.28)',
+                        card: '0 12px 28px -20px rgba(16, 42, 35, 0.30)',
+                        lift: '0 28px 70px -32px rgba(6, 78, 59, 0.38)'
+                    },
+                    borderRadius: {
+                        '4xl': '2rem'
+                    },
+                    opacity: {
+                        15: '0.15',
+                        35: '0.35',
+                        45: '0.45',
+                        55: '0.55',
+                        65: '0.65',
+                        85: '0.85'
+                    },
+                    minHeight: {
+                        14: '3.5rem',
+                        16: '4rem'
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+</head>
+<body>
+
+<!-- ============================= DESKTOP SIDEBAR ============================= -->
+<aside th:fragment="sidebar(active)"
+       class="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col border-r border-ink/5 bg-cream/95 backdrop-blur-xl lg:flex"
+       x-data>
+    <div class="flex items-center gap-3 px-7 pb-5 pt-8">
+        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-900 text-white shadow-card">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 17.5C8 10 12 7.2 20 5.2c-2.7 3.6-4 7.1-4.6 11.2-3.5 1.1-7.2 1.5-10.4 1.1Z"
+                      stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <circle cx="16.1" cy="16.2" r="1.8" fill="#fbbf24"/>
+            </svg>
+        </div>
+        <div>
+            <p class="text-lg font-extrabold tracking-tight text-ink">Money Tracker</p>
+            <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-700">Smart campus money</p>
+        </div>
+    </div>
+
+    <div class="px-5">
+        <button type="button"
+                @click="$dispatch('open-expense-modal')"
+                class="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-900 px-4 py-3.5 text-sm font-bold text-white shadow-lift transition hover:-translate-y-0.5 hover:bg-brand-800 focus:outline-none focus:ring-4 focus:ring-brand-200">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            Add expense
+        </button>
+    </div>
+
+    <nav class="mt-7 flex-1 space-y-1 overflow-y-auto px-4 pb-4" aria-label="Main navigation">
+        <p class="px-4 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">Workspace</p>
+
+        <a th:href="@{/dashboard}"
+           class="group flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold transition"
+           th:classappend="${active == 'dashboard'} ? 'bg-brand-900 text-white shadow-soft' : 'text-slate-600 hover:bg-white hover:text-brand-900'">
+            <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5Z"
+                      stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Dashboard
+        </a>
+
+        <a th:href="@{/expenses}"
+           class="group flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold transition"
+           th:classappend="${active == 'expenses'} ? 'bg-brand-900 text-white shadow-soft' : 'text-slate-600 hover:bg-white hover:text-brand-900'">
+            <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 5.5A1.5 1.5 0 0 1 6.5 4h11A1.5 1.5 0 0 1 19 5.5v15l-3.5-2-3.5 2-3.5-2L5 20.5v-15Z"
+                      stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M8.5 8.5h7M8.5 12h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            Expenses
+        </a>
+
+        <a th:href="@{/tuition}"
+           class="group flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold transition"
+           th:classappend="${active == 'tuition'} ? 'bg-brand-900 text-white shadow-soft' : 'text-slate-600 hover:bg-white hover:text-brand-900'">
+            <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 7.5 12 3l8 4.5-8 4.5-8-4.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M7 10v5.2c0 1.1 2.2 2.3 5 2.3s5-1.2 5-2.3V10M20 8v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            Tuition
+        </a>
+
+        <a th:href="@{/analytics}"
+           class="group flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold transition"
+           th:classappend="${active == 'analytics'} ? 'bg-brand-900 text-white shadow-soft' : 'text-slate-600 hover:bg-white hover:text-brand-900'">
+            <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 19V9M12 19V5M19 19v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M3.5 19.5h17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            Analytics
+        </a>
+
+        <a th:href="@{/profile}"
+           class="group flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold transition"
+           th:classappend="${active == 'profile'} ? 'bg-brand-900 text-white shadow-soft' : 'text-slate-600 hover:bg-white hover:text-brand-900'">
+            <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M5 20c.5-3.7 3-5.6 7-5.6s6.5 1.9 7 5.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            Profile &amp; goals
+        </a>
+    </nav>
+
+    <div class="border-t border-ink/5 p-4">
+        <div class="flex items-center gap-3 rounded-2xl bg-white/80 p-3 shadow-card">
+            <a th:href="@{/profile}"
+               class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-sm font-extrabold text-brand-900"
+               th:text="${initials}">SS</a>
+            <div class="min-w-0 flex-1">
+                <p class="truncate text-sm font-bold text-ink" th:text="${currentUser.fullName}">Student</p>
+                <p class="truncate text-[11px] text-slate-500" th:text="${currentUser.institution}">University</p>
+            </div>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit"
+                        class="rounded-xl p-2 text-slate-400 transition hover:bg-danger-50 hover:text-danger-600"
+                        aria-label="Sign out" title="Sign out">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l4 4-4 4M14 12H4"
+                              stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+            </form>
+        </div>
+    </div>
+</aside>
+
+<!-- ============================= TOP BAR ============================= -->
+<header th:fragment="topbar(title, subtitle, canAdd)"
+        class="border-b border-ink/5 bg-surface/85 backdrop-blur-xl lg:border-0 lg:bg-transparent lg:backdrop-blur-none"
+        x-data>
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-10 lg:pb-2 lg:pt-8">
+        <div class="min-w-0">
+            <p class="mb-1 hidden text-[10px] font-bold uppercase tracking-[0.2em] text-brand-700 lg:block">
+                Your money, clearly
+            </p>
+            <h1 class="truncate text-xl font-extrabold tracking-tight text-ink sm:text-2xl lg:text-3xl" th:text="${title}">Page</h1>
+            <p class="hidden truncate text-sm text-slate-500 sm:block" th:text="${subtitle}">Subtitle</p>
+        </div>
+
+        <div class="flex shrink-0 items-center gap-2">
+            <button type="button" th:if="${canAdd}"
+                    @click="$dispatch('open-expense-modal')"
+                    class="inline-flex items-center gap-2 rounded-2xl bg-brand-900 px-3.5 py-2.5 text-sm font-bold text-white shadow-card transition hover:bg-brand-800 focus:outline-none focus:ring-4 focus:ring-brand-200 sm:px-4">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <span class="hidden sm:inline">Add expense</span>
+                <span class="sm:hidden">Add</span>
+            </button>
+
+            <a th:href="@{/profile}" aria-label="Open profile"
+               class="flex h-10 w-10 items-center justify-center rounded-2xl border border-ink/10 bg-white text-xs font-extrabold text-brand-900 shadow-card lg:hidden"
+               th:text="${initials}">SS</a>
+        </div>
+    </div>
+</header>
+
+<!-- ============================= MOBILE BOTTOM NAV ============================= -->
+<nav th:fragment="bottomnav(active)"
+     class="fixed inset-x-0 bottom-0 z-40 border-t border-ink/5 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+     aria-label="Mobile navigation">
+    <div class="mx-auto grid max-w-xl grid-cols-5 items-end px-2 pb-2 pt-1.5">
+        <a th:href="@{/dashboard}"
+           class="flex flex-col items-center gap-1 rounded-xl py-1.5 text-[10px] font-bold transition"
+           th:classappend="${active == 'dashboard'} ? 'text-brand-800' : 'text-slate-400'">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5Z"
+                      stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Home
+        </a>
+        <a th:href="@{/expenses}"
+           class="flex flex-col items-center gap-1 rounded-xl py-1.5 text-[10px] font-bold transition"
+           th:classappend="${active == 'expenses'} ? 'text-brand-800' : 'text-slate-400'">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 5.5A1.5 1.5 0 0 1 6.5 4h11A1.5 1.5 0 0 1 19 5.5v15l-3.5-2-3.5 2-3.5-2L5 20.5v-15Z"
+                      stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            </svg>
+            Expenses
+        </a>
+
+        <button type="button"
+                onclick="window.dispatchEvent(new CustomEvent('open-expense-modal'))"
+                class="group -mt-7 flex flex-col items-center gap-1 text-[10px] font-bold text-brand-900"
+                aria-label="Add expense">
+            <span class="flex h-14 w-14 items-center justify-center rounded-full border-[5px] border-surface bg-brand-900 text-white shadow-lift transition group-active:scale-95">
+                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+            </span>
+            Add
+        </button>
+
+        <a th:href="@{/tuition}"
+           class="flex flex-col items-center gap-1 rounded-xl py-1.5 text-[10px] font-bold transition"
+           th:classappend="${active == 'tuition'} ? 'text-brand-800' : 'text-slate-400'">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 7.5 12 3l8 4.5-8 4.5-8-4.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M7 10v5.2c0 1.1 2.2 2.3 5 2.3s5-1.2 5-2.3V10M20 8v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            Tuition
+        </a>
+        <a th:href="@{/analytics}"
+           class="flex flex-col items-center gap-1 rounded-xl py-1.5 text-[10px] font-bold transition"
+           th:classappend="${active == 'analytics'} ? 'text-brand-800' : 'text-slate-400'">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 19V9M12 19V5M19 19v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M3.5 19.5h17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            Insights
+        </a>
+    </div>
+</nav>
+
+<!-- ============================= FLASH MESSAGES ============================= -->
+<div th:fragment="flash" class="pointer-events-none fixed inset-x-3 top-3 z-[80] flex flex-col items-end gap-2 sm:left-auto sm:right-5 sm:top-5 sm:w-[410px]">
+    <div th:if="${success}"
+         x-data="{ show: true }"
+         x-show="show"
+         x-init="setTimeout(() => show = false, 4500)"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 -translate-y-2"
+         x-transition:enter-end="opacity-100 translate-y-0"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="pointer-events-auto flex w-full items-start gap-3 rounded-2xl border border-brand-200 bg-white/95 p-4 shadow-lift backdrop-blur">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-brand-800">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="m5 12.5 4.2 4L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </span>
+        <p class="flex-1 pt-1 text-sm font-semibold leading-5 text-ink" th:text="${success}">Saved.</p>
+        <button type="button" @click="show = false" class="rounded-lg p-1 text-slate-400 hover:text-ink" aria-label="Dismiss">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+        </button>
+    </div>
+
+    <div th:if="${error}"
+         x-data="{ show: true }"
+         x-show="show"
+         x-init="setTimeout(() => show = false, 6000)"
+         x-transition
+         class="pointer-events-auto flex w-full items-start gap-3 rounded-2xl border border-danger-100 bg-white/95 p-4 shadow-lift backdrop-blur">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-danger-100 text-danger-600">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 8v5M12 17h.01M10.3 3.9 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"
+                      stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </span>
+        <p class="flex-1 pt-1 text-sm font-semibold leading-5 text-ink" th:text="${error}">Something went wrong.</p>
+        <button type="button" @click="show = false" class="rounded-lg p-1 text-slate-400 hover:text-ink" aria-label="Dismiss">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+        </button>
+    </div>
+</div>
+
+<!-- ============================= QUICK ADD EXPENSE MODAL ============================= -->
+<div th:fragment="expenseModal"
+     x-data="{ open: false }"
+     x-on:open-expense-modal.window="open = true"
+     x-on:keydown.escape.window="open = false"
+     x-cloak>
+    <div x-show="open"
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="fixed inset-0 z-50 bg-ink/45 backdrop-blur-sm"
+         x-on:click="open = false"
+         aria-hidden="true"></div>
+
+    <div x-show="open"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="translate-y-full opacity-0 sm:translate-y-4 sm:scale-95"
+         x-transition:enter-end="translate-y-0 opacity-100 sm:scale-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="translate-y-0 opacity-100 sm:scale-100"
+         x-transition:leave-end="translate-y-full opacity-0 sm:translate-y-4 sm:scale-95"
+         class="fixed inset-x-0 bottom-0 z-50 mx-auto max-h-[94vh] w-full overflow-y-auto rounded-t-[2rem] bg-white p-5 shadow-lift sm:inset-0 sm:my-auto sm:max-w-lg sm:rounded-4xl sm:p-6"
+         role="dialog" aria-modal="true" aria-labelledby="expense-modal-title">
+        <div class="mx-auto mb-4 h-1.5 w-12 rounded-full bg-slate-200 sm:hidden"></div>
+        <div class="flex items-start justify-between gap-4">
+            <div>
+                <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-700">Quick entry</p>
+                <h2 id="expense-modal-title" class="mt-1 text-2xl font-extrabold tracking-tight text-ink">Add an expense</h2>
+                <p class="mt-1 text-sm text-slate-500">Small entries build a clear picture.</p>
+            </div>
+            <button type="button" x-on:click="open = false"
+                    class="rounded-xl bg-slate-100 p-2 text-slate-500 transition hover:bg-slate-200 hover:text-ink"
+                    aria-label="Close">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+
+        <form th:action="@{/expenses/quick}" method="post" th:object="${quickExpenseForm}"
+              x-data="{ selected: [], mode: 'combined' }" class="mt-6 space-y-5">
+            <input type="hidden" name="mode" x-bind:value="mode">
+
+            <div x-show="selected.length <= 1 || mode === 'combined'">
+                <label for="quick-amount" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">Amount</label>
+                <div class="relative">
+                    <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-xl font-extrabold text-brand-900">৳</span>
+                    <input id="quick-amount" type="number" step="0.01" min="0.01" inputmode="decimal"
+                           th:field="*{amount}" x-bind:disabled="selected.length > 1 && mode === 'split'" required placeholder="0.00"
+                           class="w-full rounded-2xl border border-ink/10 bg-surface/70 py-4 pl-10 pr-4 text-2xl font-extrabold text-ink placeholder:text-slate-300 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-100">
+                </div>
+                <p class="mt-1.5 text-[11px] font-medium text-slate-400" x-show="selected.length === 1">
+                    This amount will be used for the category you picked.
+                </p>
+                <p class="mt-1.5 text-[11px] font-medium text-slate-400" x-show="selected.length > 1 && mode === 'combined'">
+                    One entry will be saved with this total and every selected category as a tag.
+                </p>
+            </div>
+
+            <div>
+                <div class="mb-2 flex items-center justify-between gap-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Category</span>
+                    <span class="text-[11px] text-slate-400">Choose one or more</span>
+                </div>
+
+                <!-- Amount mode toggle for 2+ categories -->
+                <div x-show="selected.length >= 2" x-cloak
+                     class="mb-3 flex rounded-2xl bg-surface p-1" role="group" aria-label="Amount mode">
+                    <button type="button" x-on:click="mode = 'combined'"
+                            x-bind:class="mode === 'combined' ? 'bg-white text-brand-900 shadow-card' : 'text-slate-500 hover:text-ink'"
+                            class="flex-1 rounded-xl px-3 py-2 text-[11px] font-bold transition">
+                        Combined total
+                    </button>
+                    <button type="button" x-on:click="mode = 'split'"
+                            x-bind:class="mode === 'split' ? 'bg-white text-brand-900 shadow-card' : 'text-slate-500 hover:text-ink'"
+                            class="flex-1 rounded-xl px-3 py-2 text-[11px] font-bold transition">
+                        Split per category
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <div th:each="category : ${categories}"
+                         th:attr="x-data=|{ cat: '${category.name()}' }|"
+                         class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                        <input type="checkbox" th:id="|quick-category-${category.name()}|"
+                               name="categories" th:value="${category.name()}"
+                               x-model="selected" class="peer sr-only">
+                        <label th:for="|quick-category-${category.name()}|"
+                               class="flex min-h-14 cursor-pointer items-center gap-2 rounded-2xl border border-ink/10 bg-white px-3 py-2.5 text-xs font-bold text-slate-600 transition peer-checked:border-brand-500 peer-checked:bg-brand-50 peer-checked:text-brand-900 peer-focus-visible:ring-4 peer-focus-visible:ring-brand-100">
+                            <span class="text-lg" th:text="${category.emoji}">🍛</span>
+                            <span th:text="${category.label}">Food</span>
+                        </label>
+                        <div x-show="selected.length >= 2 && mode === 'split' && selected.includes(cat)" x-cloak
+                             class="w-28 shrink-0">
+                            <div class="relative">
+                                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm font-extrabold text-brand-900">৳</span>
+                                <input type="number" step="0.01" min="0.01" inputmode="decimal"
+                                       th:name="|categoryAmounts[${category.name()}]|"
+                                       th:aria-label="|Amount for ${category.label}|"
+                                       x-bind:disabled="!(selected.length >= 2 && mode === 'split' && selected.includes(cat))"
+                                       placeholder="0.00"
+                                       class="w-full rounded-xl border border-brand-200 bg-white py-2.5 pl-8 pr-3 text-sm font-bold text-ink placeholder:text-slate-300 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p class="mt-2 text-[11px] font-medium text-slate-400">Pick more than one category to choose a combined total or split amounts.</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                    <label for="quick-date" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">Date</label>
+                    <input id="quick-date" type="date" th:field="*{expenseDate}" required
+                           class="w-full rounded-2xl border border-ink/10 bg-surface/70 px-3.5 py-3 text-sm font-semibold text-ink focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-100">
+                </div>
+                <div>
+                    <label for="quick-note" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">Note <span class="font-medium normal-case text-slate-400">(optional)</span></label>
+                    <input id="quick-note" type="text" maxlength="255" th:field="*{note}" placeholder="e.g. Canteen lunch"
+                           class="w-full rounded-2xl border border-ink/10 bg-surface/70 px-3.5 py-3 text-sm font-semibold text-ink placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-100">
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3 rounded-2xl bg-brand-50 p-3.5">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-brand-700">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M12 8v5M12 17h.01M10.3 3.9 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"
+                              stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+                <p class="text-[11px] font-medium leading-4 text-brand-900/75">If the combined expense crosses your weekly goal, the Red Signal alert will appear on your dashboard.</p>
+            </div>
+
+            <div class="flex flex-col-reverse gap-3 pt-1 sm:flex-row">
+                <button type="button" x-on:click="open = false"
+                        class="w-full rounded-2xl border border-ink/10 px-4 py-3.5 text-sm font-bold text-slate-600 transition hover:bg-slate-50 sm:w-auto sm:flex-1">
+                    Cancel
+                </button>
+                <button type="submit"
+                        class="w-full rounded-2xl bg-brand-900 px-4 py-3.5 text-sm font-bold text-white shadow-card transition hover:bg-brand-800 focus:outline-none focus:ring-4 focus:ring-brand-200 sm:flex-[1.4]">
+                    Save expense
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

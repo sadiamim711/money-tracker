@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tuition entry')}"></head>
+<body class="min-h-screen bg-surface">
+<aside th:replace="~{fragments/layout :: sidebar('tuition')}"></aside>
+
+<div class="min-h-screen lg:pl-72">
+    <header th:replace="~{fragments/layout :: topbar(${formMode == 'edit' ? 'Edit tuition' : 'Add tuition'}, 'Set up a batch and keep its month on track.', true)}"></header>
+
+    <main class="mx-auto max-w-4xl px-4 pb-28 pt-4 sm:px-6 lg:px-10 lg:pb-14 lg:pt-5">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <a th:href="@{/tuition}" class="mb-5 inline-flex items-center gap-2 text-xs font-bold text-slate-500 transition hover:text-brand-800">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M19 12H5m5-5-5 5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Back to tuition
+        </a>
+
+        <div class="grid gap-5 lg:grid-cols-[1.55fr_0.75fr]">
+            <section class="ss-enter rounded-4xl border border-ink/5 bg-white p-6 shadow-card sm:p-8">
+                <p class="text-xs font-bold uppercase tracking-[0.16em] text-brand-700" th:text="${formMode == 'edit' ? 'Update batch' : 'New batch'}">New</p>
+                <h2 class="mt-1 text-2xl font-extrabold tracking-tight text-ink" th:text="${formMode == 'edit' ? 'Adjust the details.' : 'Who are you teaching?'}">Title</h2>
+                <p class="mt-2 text-sm leading-6 text-slate-500">This information powers your expected income and monthly class progress.</p>
+
+                <form th:action="${formMode == 'edit'} ? @{/tuition/{id}(id=${tuitionId})} : @{/tuition}"
+                      method="post" th:object="${tuitionForm}" class="mt-7 space-y-5">
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label for="studentOrBatchName" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">Student or batch name</label>
+                            <input id="studentOrBatchName" type="text" th:field="*{studentOrBatchName}" required autofocus
+                                   placeholder="e.g. Class 9 – Rahim"
+                                   class="w-full rounded-2xl border border-ink/10 bg-surface/60 px-4 py-3.5 text-sm font-semibold text-ink placeholder:font-medium placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-100">
+                            <p th:if="${#fields.hasErrors('studentOrBatchName')}" th:errors="*{studentOrBatchName}" class="mt-1.5 text-xs font-semibold text-danger-600"></p>
+                        </div>
+                        <div>
+                            <label for="subjectOrClass" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">Subject or class</label>
+                            <input id="subjectOrClass" type="text" th:field="*{subjectOrClass}" required
+                                   placeholder="e.g. Mathematics"
+                                   class="w-full rounded-2xl border border-ink/10 bg-surface/60 px-4 py-3.5 text-sm font-semibold text-ink placeholder:font-medium placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-100">
+                            <p th:if="${#fields.hasErrors('subjectOrClass')}" th:errors="*{subjectOrClass}" class="mt-1.5 text-xs font-semibold text-danger-600"></p>
+                        </div>
+                    </div>
+
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label for="monthlySalary" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">Monthly salary</label>
+                            <div class="relative">
+                                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-lg font-extrabold text-brand-900">৳</span>
+                                <input id="monthlySalary" type="number" step="0.01" min="0.01" inputmode="decimal" th:field="*{monthlySalary}" required
+                                       placeholder="0.00"
+                                       class="w-full rounded-2xl border border-ink/10 bg-surface/60 py-3.5 pl-10 pr-4 text-lg font-extrabold text-ink placeholder:text-slate-300 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-100">
+                            </div>
+                            <p th:if="${#fields.hasErrors('monthlySalary')}" th:errors="*{monthlySalary}" class="mt-1.5 text-xs font-semibold text-danger-600"></p>
+                        </div>
+                        <div>
+                            <label for="paymentDayOfMonth" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">Payment day</label>
+                            <input id="paymentDayOfMonth" type="number" min="1" max="31" inputmode="numeric" th:field="*{paymentDayOfMonth}" required
+                                   class="w-full rounded-2xl border border-ink/10 bg-surface/60 px-4 py-3.5 text-sm font-semibold text-ink focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-100">
+                            <p class="mt-1.5 text-[11px] text-slate-400">The day you expect payment each month.</p>
+                            <p th:if="${#fields.hasErrors('paymentDayOfMonth')}" th:errors="*{paymentDayOfMonth}" class="mt-1 text-xs font-semibold text-danger-600"></p>
+                        </div>
+                    </div>
+
+                    <div class="grid gap-4 sm:grid-cols-3">
+                        <div>
+                            <label for="daysPerWeek" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">Days per week</label>
+                            <input id="daysPerWeek" type="number" min="1" max="7" inputmode="numeric" th:field="*{daysPerWeek}" required
+                                   class="w-full rounded-2xl border border-ink/10 bg-surface/60 px-4 py-3.5 text-sm font-semibold text-ink focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-100">
+                            <p th:if="${#fields.hasErrors('daysPerWeek')}" th:errors="*{daysPerWeek}" class="mt-1.5 text-xs font-semibold text-danger-600"></p>
+                        </div>
+                        <div>
+                            <label for="targetClassesPerMonth" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">Target classes</label>
+                            <input id="targetClassesPerMonth" type="number" min="1" max="500" inputmode="numeric" th:field="*{targetClassesPerMonth}" required
+                                   class="w-full rounded-2xl border border-ink/10 bg-surface/60 px-4 py-3.5 text-sm font-semibold text-ink focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-100">
+                            <p th:if="${#fields.hasErrors('targetClassesPerMonth')}" th:errors="*{targetClassesPerMonth}" class="mt-1.5 text-xs font-semibold text-danger-600"></p>
+                        </div>
+                        <div>
+                            <label for="completedClasses" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">Completed classes</label>
+                            <input id="completedClasses" type="number" min="0" max="500" inputmode="numeric" th:field="*{completedClasses}" required
+                                   class="w-full rounded-2xl border border-ink/10 bg-surface/60 px-4 py-3.5 text-sm font-semibold text-ink focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-100">
+                            <p th:if="${#fields.hasErrors('completedClasses')}" th:errors="*{completedClasses}" class="mt-1.5 text-xs font-semibold text-danger-600"></p>
+                        </div>
+                    </div>
+
+                    <div class="rounded-2xl border border-brand-100 bg-brand-50 p-4">
+                        <p class="text-xs font-bold text-brand-900">Payment status is preserved when you edit.</p>
+                        <p class="mt-1 text-[11px] leading-5 text-brand-900/60">Use the tuition page to toggle paid or unpaid for the current month. Class count can be adjusted here anytime.</p>
+                    </div>
+
+                    <div class="flex flex-col-reverse gap-3 pt-2 sm:flex-row">
+                        <a th:href="@{/tuition}"
+                           class="w-full rounded-2xl border border-ink/10 px-4 py-3.5 text-center text-sm font-bold text-slate-600 transition hover:bg-surface sm:w-auto sm:flex-1">
+                            Cancel
+                        </a>
+                        <button type="submit"
+                                class="w-full rounded-2xl bg-brand-900 px-4 py-3.5 text-sm font-bold text-white shadow-card transition hover:bg-brand-800 focus:outline-none focus:ring-4 focus:ring-brand-200 sm:flex-[1.4]"
+                                th:text="${formMode == 'edit' ? 'Save changes' : 'Add tuition batch'}">Save</button>
+                    </div>
+                </form>
+            </section>
+
+            <aside class="space-y-4">
+                <div class="rounded-3xl bg-brand-950 p-5 text-white shadow-card">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M4 7.5 12 3l8 4.5-8 4.5-8-4.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                            <path d="M7 10v5.2c0 1.1 2.2 2.3 5 2.3s5-1.2 5-2.3V10M20 8v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <p class="mt-4 text-sm font-extrabold">A simple monthly rhythm.</p>
+                    <p class="mt-1.5 text-xs leading-5 text-brand-100/65">Set a realistic target for classes. Tap +1 after each class and use Reset when the new month starts.</p>
+                </div>
+                <div class="rounded-3xl border border-ink/5 bg-white p-5 shadow-card">
+                    <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-700">Example</p>
+                    <div class="mt-3 rounded-2xl bg-surface p-3.5">
+                        <p class="text-sm font-bold text-ink">Class 9 – Rahim</p>
+                        <p class="mt-0.5 text-xs text-slate-500">Mathematics · 3 days/week</p>
+                        <div class="mt-3 flex items-center justify-between text-xs">
+                            <span class="font-semibold text-slate-500">৳4,000 / month</span>
+                            <span class="font-bold text-brand-700">Paid after the 5th</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <nav th:replace="~{fragments/layout :: bottomnav('tuition')}"></nav>
+</div>
+
+<div th:replace="~{fragments/layout :: expenseModal}"></div>
+</body>
+</html>

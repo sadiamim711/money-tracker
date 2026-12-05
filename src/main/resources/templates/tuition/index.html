@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tuition')}"></head>
+<body class="min-h-screen bg-surface">
+<aside th:replace="~{fragments/layout :: sidebar('tuition')}"></aside>
+
+<div class="min-h-screen lg:pl-72">
+    <header th:replace="~{fragments/layout :: topbar('Tuition', 'Income, batches, payments, and class counts.', true)}"></header>
+
+    <main class="mx-auto max-w-7xl px-4 pb-28 pt-4 sm:px-6 lg:px-10 lg:pb-14 lg:pt-5">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <!-- Income overview -->
+        <section class="ss-enter grid gap-3 sm:grid-cols-3">
+            <div class="rounded-3xl border border-ink/5 bg-white p-5 shadow-card">
+                <div class="flex items-center justify-between">
+                    <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Expected monthly</p>
+                    <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M4 7.5 12 3l8 4.5-8 4.5-8-4.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                            <path d="M7 10v5.2c0 1.1 2.2 2.3 5 2.3s5-1.2 5-2.3V10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                </div>
+                <p class="mt-3 text-3xl font-extrabold tracking-tight text-ink" th:text="${@money.format(expectedIncome)}">৳0</p>
+                <p class="mt-1 text-xs text-slate-500" th:text="${tuitions.size() + ' tuition ' + (tuitions.size() == 1 ? 'batch' : 'batches')}">0 batches</p>
+            </div>
+            <div class="rounded-3xl bg-brand-950 p-5 text-white shadow-card">
+                <div class="flex items-center justify-between">
+                    <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-200">Received this month</p>
+                    <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-white/10 text-brand-200">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="m5 12.5 4.2 4L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                </div>
+                <p class="mt-3 text-3xl font-extrabold tracking-tight" th:text="${@money.format(receivedIncome)}">৳0</p>
+                <p class="mt-1 text-xs text-brand-100/60">
+                    <span th:text="${paidCount}">0</span> of <span th:text="${tuitions.size()}">0</span> marked paid
+                </p>
+            </div>
+            <div class="rounded-3xl border border-caution-100 bg-caution-50 p-5 shadow-card">
+                <div class="flex items-center justify-between">
+                    <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-caution-700">Pending tuition</p>
+                    <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-caution-700">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/>
+                            <path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                </div>
+                <p class="mt-3 text-3xl font-extrabold tracking-tight text-caution-700" th:text="${@money.format(pendingIncome)}">৳0</p>
+                <p class="mt-1 text-xs text-caution-700/70">Follow up before the month ends.</p>
+            </div>
+        </section>
+
+        <!-- Header -->
+        <div class="mt-7 flex flex-wrap items-end justify-between gap-3">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-[0.16em] text-brand-700" th:text="${@dates.monthYear(currentMonth)}">Month</p>
+                <h2 class="mt-1 text-2xl font-extrabold tracking-tight text-ink">Your tuition batches</h2>
+                <p class="mt-1 text-sm text-slate-500">Mark payments, count classes, and keep each batch on track.</p>
+            </div>
+            <a th:href="@{/tuition/new}"
+               class="inline-flex items-center gap-2 rounded-2xl bg-brand-900 px-4 py-3 text-sm font-bold text-white shadow-card transition hover:-translate-y-0.5 hover:bg-brand-800 focus:outline-none focus:ring-4 focus:ring-brand-200">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                Add tuition
+            </a>
+        </div>
+
+        <!-- Empty state -->
+        <div th:if="${tuitions.isEmpty()}" class="mt-5 flex flex-col items-center rounded-4xl border border-dashed border-ink/10 bg-white/60 px-6 py-16 text-center">
+            <span class="flex h-20 w-20 items-center justify-center rounded-3xl bg-brand-100 text-4xl">🎓</span>
+            <h3 class="mt-5 text-xl font-extrabold tracking-tight text-ink">No tuition batches yet.</h3>
+            <p class="mt-2 max-w-md text-sm leading-6 text-slate-500">Add the classes you teach. Money Tracker will total your expected income and help you remember who has paid.</p>
+            <a th:href="@{/tuition/new}" class="mt-6 rounded-2xl bg-brand-900 px-5 py-3 text-sm font-bold text-white shadow-card">Add my first batch</a>
+        </div>
+
+        <!-- Tuition cards -->
+        <section th:if="${!tuitions.isEmpty()}" class="mt-5 grid gap-4 xl:grid-cols-2">
+            <article th:each="tuition : ${tuitions}" class="ss-rise rounded-4xl border border-ink/5 bg-white p-5 shadow-card sm:p-6">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div class="flex min-w-0 items-start gap-3">
+                        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-100 text-brand-900">
+                            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="M4 7.5 12 3l8 4.5-8 4.5-8-4.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                                <path d="M7 10v5.2c0 1.1 2.2 2.3 5 2.3s5-1.2 5-2.3V10M20 8v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                            </svg>
+                        </span>
+                        <div class="min-w-0">
+                            <h3 class="truncate text-lg font-extrabold tracking-tight text-ink" th:text="${tuition.studentOrBatchName}">Batch</h3>
+                            <p class="mt-0.5 truncate text-xs font-medium text-slate-500" th:text="${tuition.subjectOrClass}">Subject</p>
+                            <div class="mt-2 flex flex-wrap gap-2 text-[10px] font-bold text-slate-500">
+                                <span class="rounded-full bg-surface px-2.5 py-1" th:text="|${tuition.daysPerWeek} days/week|">3 days/week</span>
+                                <span class="rounded-full bg-surface px-2.5 py-1" th:text="|Pay day: ${tuition.paymentDayOfMonth}|">Pay day</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider ring-1"
+                          th:classappend="${tuition.paidThisMonth ? 'bg-brand-50 text-brand-700 ring-brand-200' : 'bg-caution-50 text-caution-700 ring-caution-100'}">
+                        <span class="h-1.5 w-1.5 rounded-full" th:classappend="${tuition.paidThisMonth ? 'bg-brand-500' : 'bg-caution-400'}"></span>
+                        <span th:text="${tuition.paidThisMonth ? 'Paid' : 'Pending'}">Status</span>
+                    </span>
+                </div>
+
+                <div class="mt-5 flex items-end justify-between gap-3 rounded-2xl bg-surface/70 p-4">
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Monthly salary</p>
+                        <p class="mt-1 text-2xl font-extrabold tracking-tight text-ink" th:text="${@money.format(tuition.monthlySalary)}">৳0</p>
+                    </div>
+                    <form th:action="@{/tuition/{id}/toggle-paid(id=${tuition.id})}" method="post">
+                        <button type="submit"
+                                class="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[11px] font-bold transition"
+                                th:classappend="${tuition.paidThisMonth ? 'bg-white text-slate-500 hover:text-brand-800' : 'bg-brand-900 text-white hover:bg-brand-800'}">
+                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="m5 12.5 4.2 4L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <span th:text="${tuition.paidThisMonth ? 'Mark unpaid' : 'Mark received'}">Mark</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="mt-5">
+                    <div class="flex items-end justify-between gap-3">
+                        <div>
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Classes this month</p>
+                            <p class="mt-1 text-sm font-extrabold text-ink">
+                                <span class="text-xl" th:text="${tuition.completedClasses}">0</span>
+                                <span class="text-slate-400">/</span>
+                                <span class="text-slate-500" th:text="${tuition.targetClassesPerMonth}">12</span>
+                            </p>
+                        </div>
+                        <span th:if="${tuition.completedClasses >= tuition.targetClassesPerMonth}"
+                              class="rounded-full bg-brand-50 px-2.5 py-1 text-[10px] font-bold text-brand-700">Target reached</span>
+                    </div>
+                    <div class="mt-3 h-2 overflow-hidden rounded-full bg-surface">
+                        <div class="h-full rounded-full bg-brand-400 transition-all duration-500"
+                             th:style="|width: ${tuition.completedClasses * 100 / tuition.targetClassesPerMonth}%|"></div>
+                    </div>
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        <form th:action="@{/tuition/{id}/add-class(id=${tuition.id})}" method="post">
+                            <button type="submit" class="inline-flex items-center gap-1 rounded-xl bg-brand-50 px-3 py-2 text-[11px] font-bold text-brand-900 transition hover:bg-brand-100">
+                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                    <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                                +1 Class
+                            </button>
+                        </form>
+                        <form th:action="@{/tuition/{id}/reset-classes(id=${tuition.id})}" method="post"
+                              onsubmit="return confirm('Reset the class counter to zero?');">
+                            <button type="submit" class="rounded-xl bg-surface px-3 py-2 text-[11px] font-bold text-slate-500 transition hover:text-ink">Reset</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="mt-5 flex items-center justify-between border-t border-ink/5 pt-4">
+                    <a th:href="@{/tuition/{id}/edit(id=${tuition.id})}"
+                       class="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-500 transition hover:bg-surface hover:text-brand-900">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="m14.5 5.5 4 4M4 20l4.2-1 10.3-10.3a2.1 2.1 0 0 0-3-3L5.2 16 4 20Z"
+                                  stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Edit batch
+                    </a>
+                    <form th:action="@{/tuition/{id}/delete(id=${tuition.id})}" method="post"
+                          onsubmit="return confirm('Remove this tuition batch? This cannot be undone.');">
+                        <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold text-danger-600 transition hover:bg-danger-50">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="M5 7h14M9 7V5h6v2M7 7l.8 12h8.4L17 7M10 11v4M14 11v4"
+                                      stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            Delete
+                        </button>
+                    </form>
+                </div>
+            </article>
+        </section>
+
+        <div th:if="${!tuitions.isEmpty()}" class="mt-5 rounded-3xl bg-surface p-4 text-center">
+            <p class="text-[11px] leading-5 text-slate-500">Payment status and class counts are for this month. Use <span class="font-bold text-slate-700">Reset</span> when a new month begins, then mark new payments as they arrive.</p>
+        </div>
+    </main>
+
+    <nav th:replace="~{fragments/layout :: bottomnav('tuition')}"></nav>
+</div>
+
+<div th:replace="~{fragments/layout :: expenseModal}"></div>
+</body>
+</html>
